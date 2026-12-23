@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>『CASTRUM』 // ADBE × Cisco Live Risk Dossier (Virens)</title>
+ <!-- Social / Link Preview Metadata for Threads, Mastodon & GitHub Pages -->
+ <meta property="og:title" content="『CASTRUM』 // ADBE × Cisco Actuarial Software Risk Dossier" />
+ <meta property="og:description" content="Powered by Virens. 100% live CVE/CAPEC & SEC 10-K Item 1A telemetry on a randomly selected ADBE × Cisco pairing. 1,000-trial Monte Carlo Loss Exceedance Curve ($ USD / UTM)." />
+ <meta property="og:type" content="website" />
+ <meta name="twitter:card" content="summary_large_image" />
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+ <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+ <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+ <style>
+ :root {
+ --bg: #070b12;
+ --panel: #0d1421;
+ --panel-alt: #121b2d;
+ --border: #1f2e47;
+ --text: #e6edf7;
+ --muted: #8b9bb4;
+ --cyan: #38bdf8;
+ --amber: #f59e0b;
+ --green: #22c55e;
+ --red: #ef4444;
+ --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+ --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+ }
+ * { box-sizing: border-box; }
+ body {
+ margin: 0; padding: 0;
+ background: var(--bg); color: var(--text);
+ font-family: var(--sans); line-height: 1.55;
+ }
+
+ /* Dismissible Demo Banner */
+ #demo-banner {
+ position: sticky;
+ top: 0;
+ z-index: 900;
+ background: rgba(13, 20, 33, 0.96);
+ backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+ border-bottom: 1px solid rgba(56, 189, 248, 0.42);
+ box-shadow: 0 4px 18px rgba(0, 0, 0, 0.6);
+ padding: 8px 16px;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 10px;
+ font-size: 12px;
+ line-height: 1.4;
+ }
+ body.banner-dismissed #demo-banner {
+ display: none !important;
+ }
+ .demo-badge {
+ font-family: var(--mono);
+ font-size: 10.5px;
+ font-weight: 700;
+ letter-spacing: 0.6px;
+ color: var(--cyan);
+ background: rgba(56, 189, 248, 0.12);
+ border: 1px solid rgba(56, 189, 248, 0.45);
+ padding: 2px 8px;
+ border-radius: 999px;
+ white-space: nowrap;
+ flex-shrink: 0;
+ }
+ .demo-banner-text {
+ color: #cbd5e1;
+ text-align: center;
+ }
+ .demo-banner-text b {
+ color: #fff;
+ font-family: var(--mono);
+ font-weight: 700;
+ }
+ #demo-banner-close {
+ background: var(--panel-alt);
+ border: 1px solid var(--border);
+ color: var(--muted);
+ border-radius: 6px;
+ padding: 3px 8px;
+ font-family: var(--mono);
+ font-size: 12px;
+ font-weight: 700;
+ cursor: pointer;
+ flex-shrink: 0;
+ transition: all 0.15s ease;
+ }
+ #demo-banner-close:hover {
+ color: #fff;
+ border-color: var(--cyan);
+ }
+ @media (max-width: 640px) {
+ #demo-banner {
+ justify-content: space-between;
+ padding: 7px 12px;
+ font-size: 11px;
+ }
+ .demo-banner-text { text-align: left; }
+ }
+
+ .shell { max-width: 1080px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+ .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+
+ /* Header & Tabs */
+ .dossier-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; }
+ .kicker { font-family: var(--mono); font-size: 11px; color: var(--cyan); letter-spacing: 0.8px; text-transform: uppercase; }
+ .dossier-title { margin: 4px 0; font-size: 18px; font-weight: 700; color: #fff; }
+ .meta-line { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+ .sig-pill {
+ font-family: var(--mono); font-size: 11px; color: var(--amber);
+ background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.35);
+ padding: 5px 10px; border-radius: 6px; white-space: nowrap;
+ }
+
+ .tab-bar {
+ display: flex; gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-top: 6px;
+ }
+ .tab-btn {
+ background: var(--panel-alt); color: var(--muted); border: 1px solid var(--border);
+ padding: 8px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+ cursor: pointer; font-family: var(--mono); letter-spacing: 0.3px;
+ }
+ .tab-btn:hover { color: var(--text); border-color: var(--cyan); }
+ .tab-btn.active {
+ background: rgba(56, 189, 248, 0.14); color: #fff; border-color: var(--cyan);
+ }
+ .tab-pane { display: none; flex-direction: column; gap: 14px; }
+ .tab-pane.active { display: flex; }
+
+ /* KPI Strip */
+ .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+ @media (min-width: 720px) { .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+ .kpi { background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; transition: border-color 0.15s ease; }
+ .kpi:hover { border-color: var(--cyan); }
+ .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+ .kpi .lbl { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; }
+ .kpi .val { font-family: var(--mono); font-size: 14.5px; font-weight: 700; margin-top: 4px; }
+
+ /* Interactive (?) Tooltip Trigger & Floating Popover */
+ .tip-btn {
+ display: inline-flex; align-items: center; justify-content: center;
+ width: 15px; height: 15px; border-radius: 50%;
+ border: 1px solid #354a6b; background: rgba(56, 189, 248, 0.08);
+ color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 700;
+ line-height: 1; padding: 0; margin-left: 4px; cursor: pointer; flex-shrink: 0;
+ transition: all 0.14s ease; vertical-align: middle;
+ -webkit-tap-highlight-color: transparent;
+ }
+ .tip-btn:hover, .tip-btn:focus-visible, .tip-btn.is-pinned {
+ color: #fff; border-color: var(--cyan); background: rgba(56, 189, 248, 0.24);
+ box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.16); outline: none;
+ }
+ .th-tip-wrap, .inline-tip-wrap { display: inline-flex; align-items: center; gap: 4px; }
+ .sds-tooltip-popover {
+ position: fixed; z-index: 9999; max-width: 340px;
+ background: #0a101d; color: var(--text);
+ border: 1px solid var(--cyan); border-radius: 7px;
+ padding: 9px 12px; font-family: var(--sans); font-size: 12px; line-height: 1.48;
+ white-space: pre-line;
+ box-shadow: 0 10px 26px rgba(0, 0, 0, 0.76);
+ pointer-events: none; opacity: 0; transform: translateY(3px);
+ transition: opacity 0.14s ease, transform 0.14s ease;
+ }
+ .sds-tooltip-popover.is-visible { opacity: 1; transform: translateY(0); }
+ .sds-tooltip-popover.is-pinned { pointer-events: auto; border-color: var(--amber); }
+
+ /* Runtime SVG & Trial Scrubber */
+ .sec-hdr {
+ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+ gap: 8px; margin-bottom: 10px;
+ }
+ .sec-title { font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--muted); margin: 0; }
+ .unit-note { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+ .chart-box { background: #060a11; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+ svg#lec-svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+ .scrubber-wrap { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+ .scrub-readout {
+ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+ gap: 8px; font-family: var(--mono); margin-bottom: 8px;
+ }
+ .scrub-primary { font-size: 17px; font-weight: 700; color: var(--cyan); }
+ .scrub-secondary { font-size: 12px; color: var(--muted); }
+
+ /* Clickable Scrubber Marker Pins */
+ .slider-track-stage { position: relative; padding: 38px 0 8px; }
+ .marker-rail { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; pointer-events: none; z-index: 3; }
+ .m-pin {
+ position: absolute; top: 14px; transform: translateX(-50%);
+ display: flex; flex-direction: column; align-items: center;
+ font-family: var(--mono); font-size: 9.5px; white-space: nowrap;
+ background: none; border: none; padding: 0; margin: 0;
+ pointer-events: auto; cursor: pointer;
+ -webkit-tap-highlight-color: transparent;
+ }
+ .m-pin.tier-high { top: 0; }
+ .m-pin .m-tag {
+ padding: 2px 6px; border-radius: 4px; background: var(--panel-alt);
+ border: 1px solid var(--border); font-weight: 700;
+ transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+ }
+ .m-pin:hover .m-tag, .m-pin:focus-visible .m-tag {
+ filter: brightness(1.22); transform: translateY(-1.5px);
+ box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+ }
+ .m-pin.is-selected .m-tag {
+ box-shadow: 0 0 0 1px currentColor, 0 3px 10px rgba(0, 0, 0, 0.55);
+ filter: brightness(1.18);
+ }
+ .m-pin .m-line { width: 1.5px; height: 22px; margin-top: 2px; pointer-events: none; opacity: 0.85; }
+ .m-pin.tier-high .m-line { height: 36px; }
+ input#trial-slider { position: relative; z-index: 2; width: 100%; margin: 6px 0 0; accent-color: var(--cyan); cursor: pointer; }
+
+ /* Tables */
+ .table-wrap { width: 100%; overflow-x: auto; }
+ table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+ th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; font-variant-numeric: tabular-nums; }
+ th { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; background: var(--panel-alt); }
+ .mono { font-family: var(--mono); }
+ .badge-mapped { color: var(--green); font-family: var(--mono); font-size: 11px; }
+ .badge-floored { color: var(--amber); font-family: var(--mono); font-size: 11px; }
+
+ /* SDS_Parser Prose Styling */
+ .sds-prose h1 { font-size: 18px; color: #fff; margin: 14px 0 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+ .sds-prose h2 { font-size: 14.5px; color: var(--cyan); font-family: var(--mono); margin: 16px 0 8px; letter-spacing: 0.4px; }
+ .sds-prose h3 { font-size: 13.5px; color: #fff; margin: 12px 0 6px; }
+ .sds-prose p { margin: 8px 0; color: #d3deed; font-size: 13.5px; }
+ .sds-prose blockquote {
+ margin: 10px 0; padding: 10px 14px; background: rgba(56, 189, 248, 0.06);
+ border-left: 3px solid var(--cyan); border-radius: 0 6px 6px 0; color: #dbeafe; font-size: 13px;
+ }
+ .sds-prose hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+ .sds-prose ul, .sds-prose ol { margin: 8px 0; padding-left: 22px; color: #d3deed; font-size: 13.5px; }
+ .sds-prose li { margin: 5px 0; }
+ .sds-prose table { margin: 12px 0; border: 1px solid var(--border); }
+ .sds-ticker { color: var(--cyan); font-family: var(--mono); font-weight: 700; }
+ .sds-plane-id {
+ font-family: var(--mono); font-size: 12.5px; font-weight: 700;
+ color: var(--cyan); background: rgba(56, 189, 248, 0.10);
+ border: 1px solid rgba(56, 189, 248, 0.25); padding: 1px 5px; border-radius: 4px;
+ }
+ .sds-redacted { background: #1e293b; color: var(--red); font-family: var(--mono); padding: 0 4px; border-radius: 3px; }
+
+ /* Telemetry Grid & Export Bar */
+ .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+ @media (min-width: 820px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+ .export-bar {
+ display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+ background: var(--panel-alt); border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+ }
+ .export-btn {
+ background: #132842; color: #bae6fd; border: 1px solid #2b6cb0;
+ padding: 8px 13px; border-radius: 6px; font-family: var(--mono); font-size: 12px;
+ font-weight: 700; cursor: pointer;
+ }
+ .export-btn:hover { background: #1e3a5f; color: #fff; border-color: var(--cyan); }
+
+ .vec-bar-track { width: 100%; height: 8px; background: var(--panel-alt); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+ .vec-bar-fill { height: 100%; background: var(--cyan); }
+ </style>
+</head>
+<body>
+ <!-- Dismissible Live-Data Sample Notice Banner -->
+ <div id="demo-banner" role="region" aria-label="Sample Dossier Notice">
+ <span class="demo-badge">『CASTRUM』// LIVE TELEMETRY SAMPLE</span>
+ <span class="demo-banner-text">
+ Powered by <b>Virens</b> &bull; <b>ADBE &times; Cisco</b> pairing chosen at random &bull; <b>100% live</b> CVE/CAPEC graph, SEC 10-K Item 1A peer gravity &amp; 1,000-trial Monte Carlo compute (<b>$ USD / UTM</b>) &bull; Not financial advice
+ </span>
+ <button id="demo-banner-close" type="button" onclick="document.body.classList.add('banner-dismissed')" aria-label="Dismiss sample notice" title="Dismiss banner">✕</button>
+ </div>
+
+ <!-- PREPACKAGED VIRENS TELEMETRY PAYLOAD -->
+ <script id="virens-payload" type="application/json">{"signature": "C29NH-SDS-9qm.9jC", "slug": "C29NH-SDS-9qm.9jC: virens-report-systemic-pressure-68397-target-adbe-leading-vector-17668-utm", "title": "Virens Report: Systemic Pressure 68.397% [Target: ADBE] | Leading Vector: 1.7668 UTM", "date": "2026-12-13", "horizon": "Q4 2026 Baseline", "ticker": "ADBE", "vendor": "Cisco", "sector": "Information Technology", "unit_label": "USD / UTM", "market": {"market_cap": 80910786560.0, "sector_mean": 118296184012.8, "sector_std": 86652778017.03525, "relative_scale": 0.683967849303112, "peer_count": 10}, "technical": {"saliency_eeu": 3.3608547332480487, "portfolio_mass_x": 43.974765491131386, "effective_sle_unit": 0.014490523635522553, "raw_z_vector": {"P1_Operational": 0.11772738966935037, "P2_Tactical": 0.29509061233616485, "P3_Structural": 0.3712892895799602, "P4_Horizon": 1.376613814986577, "P5_Execution": 1.5775592467255728, "P6_Uncertainty": 2.5831747562119127}, "scaled_vector": {"P1_Operational": 0.08052174951621498, "P2_Tactical": 0.20183249146910506, "P3_Structural": 0.25394993686328576, "P4_Horizon": 0.9415595903573213, "P5_Execution": 1.0789998051311276, "P6_Uncertainty": 1.7668084823803527}, "dominant_plane": "P6_Uncertainty", "total_cves": 50, "total_edges": 16, "capec_mapped_cves": 30, "floored_unmapped_cves": 20, "rst_active_unmapped_cves": 20}, "summary_stats": {"trial_count": 1000, "min_loss": 45.09010134688991, "median_loss": 65.133060178386, "mean_loss": 66.16630507231264, "var_95": 82.25925554399527, "var_99": 89.97435445070664, "max_loss": 99.44055703836587}, "lec": {"loss_magnitudes": [99.4406, 94.7829, 93.8726, 93.0381, 92.5792, 92.5598, 91.1895, 90.9234, 90.5978, 90.4161, 89.9699, 89.9213, 89.9108, 89.8888, 88.2504, 87.8168, 87.3861, 87.3144, 86.9766, 86.6729, 86.4398, 86.4345, 86.382, 86.2319, 86.2236, 85.5877, 85.5189, 85.4272, 85.1952, 84.4994, 84.4938, 84.2361, 84.2122, 84.0933, 84.0281, 83.9799, 83.9099, 83.7379, 83.7, 83.6606, 83.4779, 83.4748, 83.3863, 83.3808, 83.3296, 83.2082, 83.2067, 83.0748, 82.6643, 82.3241, 82.2558, 82.1733, 82.1227, 81.957, 81.9097, 81.8475, 81.8119, 81.62, 81.6074, 81.4096, 81.2095, 81.1865, 81.1551, 80.9962, 80.493, 80.3815, 80.238, 80.0509, 80.0291, 79.9594, 79.9532, 79.8996, 79.7473, 79.6907, 79.6585, 79.571, 79.4667, 79.4591, 79.4208, 79.3935, 79.3725, 79.2616, 79.0718, 78.9949, 78.9439, 78.9267, 78.9106, 78.8699, 78.7243, 78.6772, 78.6722, 78.5752, 78.5331, 78.526, 78.3017, 78.1139, 78.1071, 78.0241, 77.9612, 77.9435, 77.9016, 77.8396, 77.8376, 77.8025, 77.7812, 77.7485, 77.6713, 77.6626, 77.4734, 77.4444, 77.3826, 77.2392, 77.0873, 76.9908, 76.9748, 76.9397, 76.8456, 76.8349, 76.8187, 76.7847, 76.7163, 76.5886, 76.5811, 76.5437, 76.4822, 76.4538, 76.4464, 76.2614, 76.0355, 76.035, 75.9885, 75.9415, 75.8993, 75.8396, 75.8145, 75.8118, 75.7817, 75.4236, 75.2764, 75.2756, 75.157, 75.1513, 75.1264, 75.0746, 75.0253, 74.8901, 74.8451, 74.7267, 74.623, 74.5859, 74.5307, 74.4915, 74.4565, 74.3919, 74.3574, 74.344, 74.3312, 74.2163, 74.2115, 74.1427, 74.0865, 74.0534, 74.0357, 74.0138, 74.0029, 73.9349, 73.9337, 73.9262, 73.8899, 73.8815, 73.814, 73.7925, 73.792, 73.7381, 73.7016, 73.6662, 73.6534, 73.621, 73.6145, 73.6047, 73.5865, 73.5318, 73.4907, 73.431, 73.3175, 73.2866, 73.2858, 73.2846, 73.2442, 73.1892, 73.1012, 73.0601, 72.9851, 72.9186, 72.9176, 72.9158, 72.8649, 72.8409, 72.8205, 72.8125, 72.7842, 72.7415, 72.7043, 72.6973, 72.6944, 72.6548, 72.5734, 72.5048, 72.4935, 72.4565, 72.4542, 72.4224, 72.2479, 72.2216, 72.217, 72.1928, 72.1453, 72.1377, 72.116, 72.0836, 72.0649, 72.0394, 71.9845, 71.9373, 71.898, 71.8687, 71.84, 71.8216, 71.7907, 71.7862, 71.7267, 71.6706, 71.645, 71.5821, 71.5611, 71.5267, 71.4818, 71.4206, 71.4133, 71.4054, 71.3989, 71.3132, 71.2734, 71.2425, 71.2402, 71.2232, 71.1928, 71.1303, 71.1081, 71.0741, 71.0208, 71.0191, 71.0083, 71.0054, 70.8994, 70.8893, 70.8522, 70.8097, 70.804, 70.7876, 70.7775, 70.7706, 70.7126, 70.6498, 70.645, 70.6357, 70.6128, 70.6061, 70.5806, 70.576, 70.5402, 70.5249, 70.5237, 70.5054, 70.4844, 70.4469, 70.3959, 70.3794, 70.3783, 70.3269, 70.3131, 70.2814, 70.2724, 70.2713, 70.2659, 70.2268, 70.212, 70.2031, 70.1611, 70.1471, 70.1198, 70.0769, 70.0569, 70.0183, 69.9898, 69.9076, 69.9066, 69.8933, 69.8582, 69.8274, 69.8216, 69.8138, 69.7458, 69.7389, 69.7216, 69.7125, 69.6978, 69.6904, 69.6535, 69.6518, 69.5973, 69.5734, 69.5664, 69.508, 69.4463, 69.4255, 69.4007, 69.3337, 69.3052, 69.1881, 69.1616, 69.1509, 69.1154, 69.0703, 69.0593, 69.0316, 69.0249, 69.0126, 68.9986, 68.9945, 68.9928, 68.9543, 68.9247, 68.8795, 68.8607, 68.8426, 68.8424, 68.7584, 68.689, 68.6533, 68.653, 68.6401, 68.6256, 68.5729, 68.5715, 68.5504, 68.5068, 68.4953, 68.4594, 68.4017, 68.3901, 68.3831, 68.375, 68.339, 68.3138, 68.3066, 68.2986, 68.2845, 68.2678, 68.2566, 68.2351, 68.2277, 68.2184, 68.2168, 68.2002, 68.1937, 68.1874, 68.1624, 68.1375, 68.1233, 68.1209, 68.0391, 68.0178, 67.996, 67.975, 67.9748, 67.9518, 67.923, 67.8798, 67.856, 67.8364, 67.8297, 67.8189, 67.7918, 67.7903, 67.7662, 67.6805, 67.6763, 67.6623, 67.5974, 67.5928, 67.5907, 67.5611, 67.558, 67.5396, 67.5321, 67.5191, 67.518, 67.5111, 67.4675, 67.4541, 67.4407, 67.4404, 67.4005, 67.4003, 67.3901, 67.3319, 67.318, 67.2473, 67.2348, 67.2211, 67.1847, 67.1704, 67.1532, 67.1458, 67.1344, 67.132, 67.0431, 67.0247, 67.012, 66.9929, 66.9903, 66.9536, 66.9296, 66.8742, 66.8294, 66.8075, 66.8045, 66.8028, 66.7587, 66.7359, 66.7266, 66.7099, 66.6959, 66.6466, 66.631, 66.6007, 66.567, 66.5299, 66.5013, 66.452, 66.444, 66.4089, 66.3993, 66.3854, 66.3825, 66.3315, 66.3216, 66.3205, 66.3194, 66.3167, 66.3163, 66.3066, 66.2929, 66.2643, 66.2589, 66.2295, 66.183, 66.1474, 66.1443, 66.128, 66.0813, 66.0035, 65.9558, 65.935, 65.8978, 65.859, 65.8468, 65.8338, 65.8229, 65.8097, 65.7763, 65.7134, 65.6688, 65.6647, 65.6474, 65.5949, 65.5946, 65.5581, 65.5305, 65.5211, 65.5098, 65.5067, 65.4968, 65.4926, 65.4624, 65.4022, 65.3965, 65.3797, 65.378, 65.3212, 65.3107, 65.2941, 65.2752, 65.2324, 65.2315, 65.2284, 65.1679, 65.1574, 65.1541, 65.112, 65.1024, 65.1018, 65.0868, 65.0071, 65.0061, 65.0036, 65.0031, 64.992, 64.9794, 64.9534, 64.9527, 64.9503, 64.9452, 64.9308, 64.9254, 64.9062, 64.8961, 64.8849, 64.8749, 64.8247, 64.8005, 64.7572, 64.7496, 64.7372, 64.7296, 64.7289, 64.7251, 64.6977, 64.6947, 64.6847, 64.6638, 64.6574, 64.6454, 64.5897, 64.5507, 64.5395, 64.5295, 64.4973, 64.4864, 64.4368, 64.43, 64.367, 64.3178, 64.2885, 64.2845, 64.2072, 64.1959, 64.1929, 64.153, 64.1278, 64.1189, 64.1054, 64.0983, 64.077, 64.0583, 64.0485, 64.0378, 64.0373, 64.0325, 64.0301, 64.0288, 64.0062, 63.9948, 63.9588, 63.9267, 63.916, 63.8674, 63.8642, 63.8595, 63.8538, 63.8316, 63.8155, 63.8008, 63.79, 63.7399, 63.7347, 63.7187, 63.7054, 63.7028, 63.6989, 63.6514, 63.619, 63.586, 63.5669, 63.5372, 63.5046, 63.5018, 63.4865, 63.4742, 63.4449, 63.4199, 63.3698, 63.3426, 63.3403, 63.3234, 63.2826, 63.2473, 63.1508, 63.1124, 63.1105, 63.1014, 63.0867, 63.0816, 63.0601, 63.0521, 63.0061, 62.9939, 62.9867, 62.9304, 62.925, 62.9099, 62.8698, 62.8584, 62.8501, 62.8343, 62.8075, 62.7732, 62.7654, 62.7592, 62.7342, 62.7323, 62.7223, 62.7076, 62.6616, 62.6428, 62.6349, 62.6303, 62.6108, 62.5348, 62.518, 62.4942, 62.4792, 62.4773, 62.4243, 62.4064, 62.3804, 62.3669, 62.3636, 62.3599, 62.3308, 62.2948, 62.2942, 62.2466, 62.2297, 62.1824, 62.1486, 62.1274, 62.1172, 62.1025, 62.0637, 62.0526, 62.0442, 62.0292, 62.0159, 62.0078, 62.0023, 61.9989, 61.976, 61.9744, 61.9725, 61.939, 61.9011, 61.838, 61.8264, 61.8129, 61.799, 61.789, 61.781, 61.78, 61.774, 61.7415, 61.7358, 61.7256, 61.6972, 61.6902, 61.6888, 61.6791, 61.6695, 61.6682, 61.6382, 61.6213, 61.6077, 61.476, 61.4465, 61.4392, 61.4253, 61.413, 61.3936, 61.3872, 61.3553, 61.3424, 61.3377, 61.3334, 61.3204, 61.292, 61.2892, 61.2018, 61.1967, 61.1781, 61.1656, 61.1209, 61.0952, 61.0687, 61.0094, 60.9889, 60.9387, 60.9341, 60.9056, 60.8195, 60.8012, 60.8012, 60.7985, 60.7532, 60.7405, 60.715, 60.7096, 60.6553, 60.6519, 60.6437, 60.6365, 60.6226, 60.6081, 60.6043, 60.5801, 60.5534, 60.5532, 60.5391, 60.5059, 60.5, 60.4823, 60.4517, 60.4177, 60.392, 60.3642, 60.3356, 60.3335, 60.3117, 60.2966, 60.2549, 60.2406, 60.2266, 60.2128, 60.1742, 60.165, 60.1519, 60.143, 60.1419, 60.1406, 60.1216, 60.0738, 60.0306, 60.0285, 60.022, 60.0154, 60.0125, 60.0041, 59.9836, 59.9373, 59.9183, 59.8242, 59.8196, 59.7895, 59.7837, 59.7737, 59.728, 59.7129, 59.686, 59.6757, 59.6298, 59.5864, 59.5826, 59.5758, 59.5535, 59.5388, 59.531, 59.5057, 59.4947, 59.4717, 59.4505, 59.4446, 59.4311, 59.4132, 59.4038, 59.3878, 59.3753, 59.3485, 59.316, 59.3114, 59.2941, 59.2836, 59.2291, 59.2275, 59.1984, 59.1242, 59.0559, 59.054, 59.053, 59.0396, 59.0336, 59.0176, 58.9912, 58.9595, 58.9516, 58.9461, 58.9243, 58.819, 58.7421, 58.7354, 58.7296, 58.7123, 58.7028, 58.65, 58.6129, 58.5374, 58.4852, 58.4832, 58.4739, 58.46, 58.4031, 58.388, 58.378, 58.3594, 58.3537, 58.3348, 58.2996, 58.28, 58.2615, 58.2459, 58.2437, 58.2188, 58.1167, 58.0524, 57.9789, 57.9671, 57.9573, 57.934, 57.9248, 57.924, 57.9149, 57.8897, 57.8884, 57.8665, 57.8623, 57.8383, 57.8079, 57.8067, 57.8036, 57.7998, 57.7411, 57.6177, 57.614, 57.5999, 57.5659, 57.5536, 57.5533, 57.5222, 57.4898, 57.4263, 57.405, 57.3944, 57.3758, 57.3668, 57.3577, 57.3475, 57.332, 57.3051, 57.2803, 57.274, 57.2093, 57.1953, 57.1258, 57.0367, 57.0045, 56.9511, 56.9332, 56.8765, 56.8464, 56.8364, 56.8078, 56.7792, 56.7551, 56.7083, 56.6965, 56.6859, 56.6377, 56.6216, 56.5081, 56.4646, 56.3922, 56.3842, 56.3661, 56.3621, 56.2714, 56.2342, 56.214, 56.136, 56.1112, 56.0449, 56.0435, 55.9647, 55.96, 55.9172, 55.8348, 55.8018, 55.7844, 55.7559, 55.7334, 55.6244, 55.5677, 55.5609, 55.4861, 55.4457, 55.4435, 55.3843, 55.3608, 55.3377, 55.2818, 55.2294, 55.1833, 55.1793, 55.1107, 55.0608, 54.9472, 54.896, 54.8891, 54.8563, 54.8472, 54.8355, 54.8256, 54.821, 54.797, 54.7872, 54.7316, 54.7162, 54.7036, 54.5953, 54.5742, 54.5575, 54.4376, 54.3947, 54.3273, 54.3238, 54.2414, 54.1954, 54.166, 54.1324, 53.8748, 53.8278, 53.7983, 53.7253, 53.6817, 53.5911, 53.5591, 53.4186, 53.403, 53.3943, 53.3889, 53.3613, 53.3391, 53.267, 53.1826, 53.1352, 52.9854, 52.9062, 52.8671, 52.8667, 52.8467, 52.7256, 52.5888, 52.4464, 52.2492, 52.2207, 52.2024, 52.1996, 52.1339, 52.1284, 52.0735, 51.7717, 51.6744, 51.6132, 51.538, 51.3696, 51.3441, 51.1566, 51.0208, 50.8731, 50.3129, 50.208, 49.9291, 49.422, 49.2961, 49.0662, 48.8882, 48.4315, 48.2374, 48.2327, 46.7203, 46.1753, 45.0901], "exceedance_probabilities": [0.001, 0.002, 0.003, 0.004, 0.005, 0.006, 0.007, 0.008, 0.009, 0.01, 0.011, 0.012, 0.013, 0.014, 0.015, 0.016, 0.017, 0.018, 0.019, 0.02, 0.021, 0.022, 0.023, 0.024, 0.025, 0.026, 0.027, 0.028, 0.029, 0.03, 0.031, 0.032, 0.033, 0.034, 0.035, 0.036, 0.037, 0.038, 0.039, 0.04, 0.041, 0.042, 0.043, 0.044, 0.045, 0.046, 0.047, 0.048, 0.049, 0.05, 0.051, 0.052, 0.053, 0.054, 0.055, 0.056, 0.057, 0.058, 0.059, 0.06, 0.061, 0.062, 0.063, 0.064, 0.065, 0.066, 0.067, 0.068, 0.069, 0.07, 0.071, 0.072, 0.073, 0.074, 0.075, 0.076, 0.077, 0.078, 0.079, 0.08, 0.081, 0.082, 0.083, 0.084, 0.085, 0.086, 0.087, 0.088, 0.089, 0.09, 0.091, 0.092, 0.093, 0.094, 0.095, 0.096, 0.097, 0.098, 0.099, 0.1, 0.101, 0.102, 0.103, 0.104, 0.105, 0.106, 0.107, 0.108, 0.109, 0.11, 0.111, 0.112, 0.113, 0.114, 0.115, 0.116, 0.117, 0.118, 0.119, 0.12, 0.121, 0.122, 0.123, 0.124, 0.125, 0.126, 0.127, 0.128, 0.129, 0.13, 0.131, 0.132, 0.133, 0.134, 0.135, 0.136, 0.137, 0.138, 0.139, 0.14, 0.141, 0.142, 0.143, 0.144, 0.145, 0.146, 0.147, 0.148, 0.149, 0.15, 0.151, 0.152, 0.153, 0.154, 0.155, 0.156, 0.157, 0.158, 0.159, 0.16, 0.161, 0.162, 0.163, 0.164, 0.165, 0.166, 0.167, 0.168, 0.169, 0.17, 0.171, 0.172, 0.173, 0.174, 0.175, 0.176, 0.177, 0.178, 0.179, 0.18, 0.181, 0.182, 0.183, 0.184, 0.185, 0.186, 0.187, 0.188, 0.189, 0.19, 0.191, 0.192, 0.193, 0.194, 0.195, 0.196, 0.197, 0.198, 0.199, 0.2, 0.201, 0.202, 0.203, 0.204, 0.205, 0.206, 0.207, 0.208, 0.209, 0.21, 0.211, 0.212, 0.213, 0.214, 0.215, 0.216, 0.217, 0.218, 0.219, 0.22, 0.221, 0.222, 0.223, 0.224, 0.225, 0.226, 0.227, 0.228, 0.229, 0.23, 0.231, 0.232, 0.233, 0.234, 0.235, 0.236, 0.237, 0.238, 0.239, 0.24, 0.241, 0.242, 0.243, 0.244, 0.245, 0.246, 0.247, 0.248, 0.249, 0.25, 0.251, 0.252, 0.253, 0.254, 0.255, 0.256, 0.257, 0.258, 0.259, 0.26, 0.261, 0.262, 0.263, 0.264, 0.265, 0.266, 0.267, 0.268, 0.269, 0.27, 0.271, 0.272, 0.273, 0.274, 0.275, 0.276, 0.277, 0.278, 0.279, 0.28, 0.281, 0.282, 0.283, 0.284, 0.285, 0.286, 0.287, 0.288, 0.289, 0.29, 0.291, 0.292, 0.293, 0.294, 0.295, 0.296, 0.297, 0.298, 0.299, 0.3, 0.301, 0.302, 0.303, 0.304, 0.305, 0.306, 0.307, 0.308, 0.309, 0.31, 0.311, 0.312, 0.313, 0.314, 0.315, 0.316, 0.317, 0.318, 0.319, 0.32, 0.321, 0.322, 0.323, 0.324, 0.325, 0.326, 0.327, 0.328, 0.329, 0.33, 0.331, 0.332, 0.333, 0.334, 0.335, 0.336, 0.337, 0.338, 0.339, 0.34, 0.341, 0.342, 0.343, 0.344, 0.345, 0.346, 0.347, 0.348, 0.349, 0.35, 0.351, 0.352, 0.353, 0.354, 0.355, 0.356, 0.357, 0.358, 0.359, 0.36, 0.361, 0.362, 0.363, 0.364, 0.365, 0.366, 0.367, 0.368, 0.369, 0.37, 0.371, 0.372, 0.373, 0.374, 0.375, 0.376, 0.377, 0.378, 0.379, 0.38, 0.381, 0.382, 0.383, 0.384, 0.385, 0.386, 0.387, 0.388, 0.389, 0.39, 0.391, 0.392, 0.393, 0.394, 0.395, 0.396, 0.397, 0.398, 0.399, 0.4, 0.401, 0.402, 0.403, 0.404, 0.405, 0.406, 0.407, 0.408, 0.409, 0.41, 0.411, 0.412, 0.413, 0.414, 0.415, 0.416, 0.417, 0.418, 0.419, 0.42, 0.421, 0.422, 0.423, 0.424, 0.425, 0.426, 0.427, 0.428, 0.429, 0.43, 0.431, 0.432, 0.433, 0.434, 0.435, 0.436, 0.437, 0.438, 0.439, 0.44, 0.441, 0.442, 0.443, 0.444, 0.445, 0.446, 0.447, 0.448, 0.449, 0.45, 0.451, 0.452, 0.453, 0.454, 0.455, 0.456, 0.457, 0.458, 0.459, 0.46, 0.461, 0.462, 0.463, 0.464, 0.465, 0.466, 0.467, 0.468, 0.469, 0.47, 0.471, 0.472, 0.473, 0.474, 0.475, 0.476, 0.477, 0.478, 0.479, 0.48, 0.481, 0.482, 0.483, 0.484, 0.485, 0.486, 0.487, 0.488, 0.489, 0.49, 0.491, 0.492, 0.493, 0.494, 0.495, 0.496, 0.497, 0.498, 0.499, 0.5, 0.501, 0.502, 0.503, 0.504, 0.505, 0.506, 0.507, 0.508, 0.509, 0.51, 0.511, 0.512, 0.513, 0.514, 0.515, 0.516, 0.517, 0.518, 0.519, 0.52, 0.521, 0.522, 0.523, 0.524, 0.525, 0.526, 0.527, 0.528, 0.529, 0.53, 0.531, 0.532, 0.533, 0.534, 0.535, 0.536, 0.537, 0.538, 0.539, 0.54, 0.541, 0.542, 0.543, 0.544, 0.545, 0.546, 0.547, 0.548, 0.549, 0.55, 0.551, 0.552, 0.553, 0.554, 0.555, 0.556, 0.557, 0.558, 0.559, 0.56, 0.561, 0.562, 0.563, 0.564, 0.565, 0.566, 0.567, 0.568, 0.569, 0.57, 0.571, 0.572, 0.573, 0.574, 0.575, 0.576, 0.577, 0.578, 0.579, 0.58, 0.581, 0.582, 0.583, 0.584, 0.585, 0.586, 0.587, 0.588, 0.589, 0.59, 0.591, 0.592, 0.593, 0.594, 0.595, 0.596, 0.597, 0.598, 0.599, 0.6, 0.601, 0.602, 0.603, 0.604, 0.605, 0.606, 0.607, 0.608, 0.609, 0.61, 0.611, 0.612, 0.613, 0.614, 0.615, 0.616, 0.617, 0.618, 0.619, 0.62, 0.621, 0.622, 0.623, 0.624, 0.625, 0.626, 0.627, 0.628, 0.629, 0.63, 0.631, 0.632, 0.633, 0.634, 0.635, 0.636, 0.637, 0.638, 0.639, 0.64, 0.641, 0.642, 0.643, 0.644, 0.645, 0.646, 0.647, 0.648, 0.649, 0.65, 0.651, 0.652, 0.653, 0.654, 0.655, 0.656, 0.657, 0.658, 0.659, 0.66, 0.661, 0.662, 0.663, 0.664, 0.665, 0.666, 0.667, 0.668, 0.669, 0.67, 0.671, 0.672, 0.673, 0.674, 0.675, 0.676, 0.677, 0.678, 0.679, 0.68, 0.681, 0.682, 0.683, 0.684, 0.685, 0.686, 0.687, 0.688, 0.689, 0.69, 0.691, 0.692, 0.693, 0.694, 0.695, 0.696, 0.697, 0.698, 0.699, 0.7, 0.701, 0.702, 0.703, 0.704, 0.705, 0.706, 0.707, 0.708, 0.709, 0.71, 0.711, 0.712, 0.713, 0.714, 0.715, 0.716, 0.717, 0.718, 0.719, 0.72, 0.721, 0.722, 0.723, 0.724, 0.725, 0.726, 0.727, 0.728, 0.729, 0.73, 0.731, 0.732, 0.733, 0.734, 0.735, 0.736, 0.737, 0.738, 0.739, 0.74, 0.741, 0.742, 0.743, 0.744, 0.745, 0.746, 0.747, 0.748, 0.749, 0.75, 0.751, 0.752, 0.753, 0.754, 0.755, 0.756, 0.757, 0.758, 0.759, 0.76, 0.761, 0.762, 0.763, 0.764, 0.765, 0.766, 0.767, 0.768, 0.769, 0.77, 0.771, 0.772, 0.773, 0.774, 0.775, 0.776, 0.777, 0.778, 0.779, 0.78, 0.781, 0.782, 0.783, 0.784, 0.785, 0.786, 0.787, 0.788, 0.789, 0.79, 0.791, 0.792, 0.793, 0.794, 0.795, 0.796, 0.797, 0.798, 0.799, 0.8, 0.801, 0.802, 0.803, 0.804, 0.805, 0.806, 0.807, 0.808, 0.809, 0.81, 0.811, 0.812, 0.813, 0.814, 0.815, 0.816, 0.817, 0.818, 0.819, 0.82, 0.821, 0.822, 0.823, 0.824, 0.825, 0.826, 0.827, 0.828, 0.829, 0.83, 0.831, 0.832, 0.833, 0.834, 0.835, 0.836, 0.837, 0.838, 0.839, 0.84, 0.841, 0.842, 0.843, 0.844, 0.845, 0.846, 0.847, 0.848, 0.849, 0.85, 0.851, 0.852, 0.853, 0.854, 0.855, 0.856, 0.857, 0.858, 0.859, 0.86, 0.861, 0.862, 0.863, 0.864, 0.865, 0.866, 0.867, 0.868, 0.869, 0.87, 0.871, 0.872, 0.873, 0.874, 0.875, 0.876, 0.877, 0.878, 0.879, 0.88, 0.881, 0.882, 0.883, 0.884, 0.885, 0.886, 0.887, 0.888, 0.889, 0.89, 0.891, 0.892, 0.893, 0.894, 0.895, 0.896, 0.897, 0.898, 0.899, 0.9, 0.901, 0.902, 0.903, 0.904, 0.905, 0.906, 0.907, 0.908, 0.909, 0.91, 0.911, 0.912, 0.913, 0.914, 0.915, 0.916, 0.917, 0.918, 0.919, 0.92, 0.921, 0.922, 0.923, 0.924, 0.925, 0.926, 0.927, 0.928, 0.929, 0.93, 0.931, 0.932, 0.933, 0.934, 0.935, 0.936, 0.937, 0.938, 0.939, 0.94, 0.941, 0.942, 0.943, 0.944, 0.945, 0.946, 0.947, 0.948, 0.949, 0.95, 0.951, 0.952, 0.953, 0.954, 0.955, 0.956, 0.957, 0.958, 0.959, 0.96, 0.961, 0.962, 0.963, 0.964, 0.965, 0.966, 0.967, 0.968, 0.969, 0.97, 0.971, 0.972, 0.973, 0.974, 0.975, 0.976, 0.977, 0.978, 0.979, 0.98, 0.981, 0.982, 0.983, 0.984, 0.985, 0.986, 0.987, 0.988, 0.989, 0.99, 0.991, 0.992, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999, 1.0]}, "top_cves": [{"cve_id": "CVE-2026-76460", "mean_loss": 2.2375534633355483, "var_95": 8.885995911857544, "max_loss": 63.486017367188175, "cvss_raw": 10.0, "effective_score": 10.0, "capec_mapped": true, "surface_routing": "CAPEC_MAPPED"}, {"cve_id": "CVE-2026-20122", "mean_loss": 2.0495807215287587, "var_95": 7.137464325232747, "max_loss": 59.86869220839314, "cvss_raw": 5.4, "effective_score": 5.4, "capec_mapped": true, "surface_routing": "CAPEC_MAPPED"}, {"cve_id": "CVE-2016-6415", "mean_loss": 1.63162856774957, "var_95": 5.113382550955494, "max_loss": 21.061758229023148, "cvss_raw": 7.5, "effective_score": 7.5, "capec_mapped": true, "surface_routing": "CAPEC_MAPPED"}, {"cve_id": "CVE-2020-3259", "mean_loss": 1.590770419941157, "var_95": 5.179561445056457, "max_loss": 16.88572613546269, "cvss_raw": 7.5, "effective_score": 7.5, "capec_mapped": true, "surface_routing": "CAPEC_MAPPED"}, {"cve_id": "CVE-2026-20133", "mean_loss": 1.5894639571352374, "var_95": 5.001093713955663, "max_loss": 16.783284601183045, "cvss_raw": 6.5, "effective_score": 6.5, "capec_mapped": true, "surface_routing": "CAPEC_MAPPED"}, {"cve_id": "CVE-2023-20269", "mean_loss": 1.4470544704012227, "var_95": 4.182690122257014, "max_loss": 12.470828982351623, "cvss_raw": 5.0, "effective_score": 1.2, "capec_mapped": false, "surface_routing": "UNMAPPED_CAPEC // RST_ACTIVE"}, {"cve_id": "CVE-2026-20127", "mean_loss": 1.4189951788490545, "var_95": 4.043728516473299, "max_loss": 20.156885187739174, "cvss_raw": 10.0, "effective_score": 2.5, "capec_mapped": false, "surface_routing": "UNMAPPED_CAPEC // RST_ACTIVE"}, {"cve_id": "CVE-2026-20079", "mean_loss": 1.4091566935125872, "var_95": 3.9140146933316786, "max_loss": 24.340454688516985, "cvss_raw": 10.0, "effective_score": 2.5, "capec_mapped": false, "surface_routing": "UNMAPPED_CAPEC // RST_ACTIVE"}, {"cve_id": "CVE-2026-20128", "mean_loss": 1.4048004365332616, "var_95": 3.935951267389971, "max_loss": 14.969724753188968, "cvss_raw": 7.5, "effective_score": 1.9, "capec_mapped": false, "surface_routing": "UNMAPPED_CAPEC // RST_ACTIVE"}, {"cve_id": "CVE-2026-20182", "mean_loss": 1.3959798794805636, "var_95": 4.089889785494447, "max_loss": 14.044666855190933, "cvss_raw": 10.0, "effective_score": 2.5, "capec_mapped": false, "surface_routing": "UNMAPPED_CAPEC // RST_ACTIVE"}], "cfo_markdown": "\n# EXECUTIVE RISK BRIEF: STRUCTURAL RESILIENCE & TECHNICAL DEBT ASSESSMENT\n**Target Enterprise:** ADBE | **Target Evaluation Horizon:** Q4 2026 Baseline\n**Vendor:** Cisco\n\n---\n\n## I. COGNITIVE BREAKDOWN: WHAT IS UNIT TECHNICAL MASS (UTM)?\n> **EXECUTIVE SUMMARY:** To bypass the systemic obfuscation found in standard 10-K filings, this assessment measures infrastructure risk in **Unit Technical Mass (UTM)**. UTM is a pure, market-invariant metric representing the total volume of structural vulnerability and horizontal cascading liability embedded within the corporate soft-asset layer.\n\n---\n\n## II. SYSTEMIC TAIL RISK MATRIX (VOLATILITY COMPRESSED)\nThe Monte Carlo engine ran 1000 stochastic trial vectors through the joint ADBE-Cisco 16-edge vulnerability topology to isolate the absolute boundaries of structural exposure.\n\n| Portfolio Risk Marker | Metric Value ($ USD / UTM) | Strategic Capital Allocation Context |\n| :--- | :--- | :--- |\n| **Minimum Exposure Floor** | 45.09 UTM | Baseline operational friction; absorbed by standard day-to-day maintenance. |\n| **Expected Mean Loss** | 66.17 UTM | The predictable operational drain; represents the current technical debt tax. |\n| **95% Value-at-Risk ($VaR_{95}$)** | 82.26 UTM | **CRITICAL MITIGATION THRESHOLD.** Structural liabilities exceeding standard operational capacity. |\n| **Maximum Simulated Collapse** | 99.44 UTM | Worst-case topological cascade boundary. Total localized infrastructure failure. |\n\n---\n\n## III. CAPITAL ALLOCATION & DEFENSIVE ACTION PLAN\nBecause UTM directly reflects systemic exposure independently of stock market noise, corporate risk committees can use these figures to cleanly drive internal engineering budgets:\n\n1. **The VaR Threat Horizon (82.26 UTM):** The primary drivers of this tail risk are explicitly pinned to the mid-range ['CVE-2026-76460', 'CVE-2026-20122', 'CVE-2016-6415', 'CVE-2020-3259', 'CVE-2026-20133'].\n2. **Remediation Prioritization:** Rather than addressing vulnerabilities chronologically or by arbitrary legacy CVSS scoring, internal engineering resources must be allocated proportionally to the UTM mass of the target boundary layer. This ensures maximum threat reduction per deployment cycle.\n3. **Defensive Structural Friction:** The dynamic vector routing has identified **P6 Uncertainty** as the primary friction node ($P6_Uncertainty = 1.77$). This indicates that within the current stochastic allocation matrix, the uncertainty plane exerts the highest directional resistance against the simulated risk cascade.\n\n---\n*Methodology Note: Technical asset weights are normalized against sector baseline variances and scaled via a localized Market Gravity Factor of 0.6840x to isolate ADBE's specific technological footprint without data dependency on obfuscated 10-K invested capital registries.*\n"}</script>
+
+ <div class="shell">
+ <header class="card">
+ <div class="dossier-header">
+ <div>
+ <div class="kicker">『CASTRUM』 // POWERED BY VIRENS &bull; ACTUARIAL SOFTWARE RISK DOSSIER</div>
+ <h1 class="dossier-title" id="hdr-title"></h1>
+ <div class="meta-line" id="hdr-meta"></div>
+ </div>
+ <div class="sig-pill" id="hdr-sig"></div>
+ </div>
+
+ <nav class="tab-bar" role="tablist">
+ <button class="tab-btn active" data-tab="tab-exec" type="button">01 // EXECUTIVE RISK BRIEF</button>
+ <button class="tab-btn" data-tab="tab-telemetry" type="button">02 // ACTUARIAL TELEMETRY &amp; DATA EXPORT</button>
+ </nav>
+ </header>
+
+ <!-- ===================================================================
+ TAB 1: EXECUTIVE RISK BRIEF (Curve + CVE Drivers + CFO Brief)
+ =================================================================== -->
+ <main id="tab-exec" class="tab-pane active">
+ <section class="kpi-grid" id="exec-kpis"></section>
+
+ <section class="card">
+ <div class="sec-hdr">
+ <h2 class="sec-title"><span class="inline-tip-wrap">Loss Exceedance Curve — P(Loss &ge; x)<button type="button" class="tip-btn" data-tip="Exceedance probability curve across all simulated Monte Carlo trials. Unlike a bell-curve histogram, any point (x, P) gives the probability P that aggregate loss equals or exceeds x. The further right the tail extends, the more severe the low-probability cascade exposure." aria-label="How to read the Loss Exceedance Curve">?</button></span></h2>
+ <span class="unit-note"><span class="inline-tip-wrap"><span>Units: <b>$ USD / UTM</b> (Financial Loss per Unit Technical Mass)</span><button type="button" class="tip-btn" data-tip="Unit Technical Mass (UTM) is a market-invariant denominator measuring the volume of structural vulnerability and cascading soft-asset liability. Expressing loss in $ USD / UTM isolates true technological exposure from stock-price noise." aria-label="Definition of USD per UTM">?</button></span></span>
+ </div>
+ <div class="chart-box">
+ <svg id="lec-svg" viewBox="0 0 860 460" role="img" aria-label="Loss Exceedance Curve"></svg>
+ </div>
+
+ <div class="scrubber-wrap">
+ <div class="scrub-readout">
+ <div>
+ <span class="scrub-primary" id="scrub-loss">—</span>
+ <span class="scrub-secondary" id="scrub-prob" style="margin-left:10px;">—</span>
+ </div>
+ <div class="scrub-secondary" id="scrub-rank">—</div>
+ </div>
+ <div class="slider-track-stage">
+ <div class="marker-rail" id="slider-markers"></div>
+ <input type="range" id="trial-slider" min="0" max="999" step="1" value="49" aria-label="Scrub Monte Carlo Trials" />
+ </div>
+ </div>
+ </section>
+
+ <section class="card">
+ <div class="sec-hdr">
+ <h2 class="sec-title">Primary VaR-Driving Vulnerabilities (Ranked by Mean Financial Drain)</h2>
+ <span class="unit-note"><span class="inline-tip-wrap"><span id="cve-coverage-note"></span><button type="button" class="tip-btn" data-tip="Graph boundary summary: total vendor CVEs evaluated and the number of Multi-Edge Risk Adjacency links (shared CWE/CAPEC structural pathways) connecting them in the cascade simulation." aria-label="Topology coverage explanation">?</button></span></span>
+ </div>
+ <div class="table-wrap">
+ <table id="cve-table">
+ <thead>
+ <tr>
+ <th><span class="th-tip-wrap">Rank<button type="button" class="tip-btn" data-tip="Ordered strictly by simulated Mean Loss ($ USD / UTM) across all Monte Carlo trials — NOT by raw CVSS score. A moderate-CVSS bug sitting on a high-connectivity graph junction can drive more financial drain than an isolated CVSS 10.0 bug." aria-label="Rank explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">CVE Identifier<button type="button" class="tip-btn" data-tip="Upstream vulnerability identifier inherited from the target vendor ecosystem (ingested and enriched from NVD, CISA, and EUVD feeds)." aria-label="CVE Identifier explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">Mean Loss ($/UTM)<button type="button" class="tip-btn" data-tip="Expected (average) standalone financial drain contributed by this specific CVE across all simulated trials, in $ USD per Unit Technical Mass." aria-label="Mean Loss column explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">95% Tail ($/UTM)<button type="button" class="tip-btn" data-tip="95th-percentile loss for this individual CVE. Note: quantile risk is sub-additive — individual CVE 95% tails do not sum linearly to the portfolio 95% VaR because different vulnerabilities peak on different stochastic trials." aria-label="95% Tail column explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">Max Trial ($/UTM)<button type="button" class="tip-btn" data-tip="Worst single-trial cascade loss observed for this CVE across the entire Monte Carlo run." aria-label="Max Trial column explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">CVSS / Eff.<button type="button" class="tip-btn" data-tip="Raw upstream CVSS base severity (0–10) → Effective topological score entering the engine. Confirmed CAPEC paths retain 100% CVSS mass; unmapped Rough Set boundary nodes receive a 0.25x mitigation penalty floor (min 0.1)." aria-label="CVSS vs Effective score explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">Surface Routing<button type="button" class="tip-btn" data-tip="Rough Set Topology (RST) classification into Multi-Edge Risk Adjacency:&#10;• CAPEC_MAPPED (Lower Approx): Confirmed CWE→CAPEC attack pattern; scored at full CVSS mass.&#10;• UNMAPPED_CAPEC // RST_ACTIVE (Boundary Region): No published CAPEC pattern yet, but structurally active in the Rough Set graph; retained at a 0.25x safety floor rather than dropped to zero." aria-label="Surface Routing explanation">?</button></span></th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ </section>
+
+ <article class="card sds-prose" id="cfo-narrative-container"></article>
+ </main>
+
+ <!-- ===================================================================
+ TAB 2: ACTUARIAL TELEMETRY & DATA EXPORTS (CSV + JSON)
+ =================================================================== -->
+ <section id="tab-telemetry" class="tab-pane">
+ <div class="card">
+ <div class="sec-hdr">
+ <h2 class="sec-title">Actuarial &amp; Pipeline Data Exports</h2>
+ <span class="unit-note">Offline extraction — zero network dependency</span>
+ </div>
+ <div class="export-bar">
+ <button class="export-btn" id="dl-trials-csv" type="button">⬇ Download 1,000 Trials (.CSV)</button>
+ <button class="export-btn" id="dl-cves-csv" type="button">⬇ Download Top CVE Drivers (.CSV)</button>
+ <button class="export-btn" id="dl-full-json" type="button">⬇ Download Full Run Payload (.JSON)</button>
+ </div>
+ </div>
+
+ <div class="grid-2">
+ <div class="card">
+ <h2 class="sec-title" style="margin-bottom:10px;">P1–P6 Technical Reduct Vector (Raw Z vs. Gravity-Scaled)</h2>
+ <div class="table-wrap">
+ <table id="vector-table">
+ <thead>
+ <tr>
+ <th><span class="th-tip-wrap">Strategic Plane<button type="button" class="tip-btn" data-tip="Six structural risk dimensions (P1 Operational through P6 Uncertainty) extracted from SEC EDGAR Item 1A disclosures against a 10-peer sector baseline." aria-label="Strategic Plane explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">Raw Sector Z<button type="button" class="tip-btn" data-tip="Unscaled saliency score measuring how strongly the target company's filing emphasizes this risk plane relative to its S&P 500 sector peer baseline." aria-label="Raw Sector Z explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">Scaled Weight<button type="button" class="tip-btn" data-tip="Raw Sector Z multiplied by the target's Market Gravity Scalar (Target Market Cap / Sector Mean Cap), sizing the risk vector to the enterprise's footprint." aria-label="Scaled Weight explanation">?</button></span></th>
+ <th><span class="th-tip-wrap">Relative Share<button type="button" class="tip-btn" data-tip="Proportion of total scaled vector magnitude carried by this plane. The highest-share plane acts as the primary directional friction node." aria-label="Relative Share explanation">?</button></span></th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ </div>
+
+ <div class="card">
+ <h2 class="sec-title" style="margin-bottom:10px;">Market Normalization &amp; Graph Boundary Parameters</h2>
+ <div class="table-wrap">
+ <table id="params-table">
+ <thead>
+ <tr><th>Parameter</th><th>Compiled Value</th></tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="card">
+ <div class="sec-hdr">
+ <h2 class="sec-title">Sorted Loss Exceedance Schedule (Decile &amp; Tail Checkpoints)</h2>
+ <span class="unit-note">Exact empirical quantiles from embedded trial vector</span>
+ </div>
+ <div class="table-wrap">
+ <table id="quantile-table">
+ <thead>
+ <tr>
+ <th>Confidence Percentile</th>
+ <th>Exceedance Prob. (P)</th>
+ <th>Trial Rank</th>
+ <th>Loss Magnitude ($ USD / UTM)</th>
+ </tr>
+ </thead>
+ <tbody></tbody>
+ </table>
+ </div>
+ </div>
+ </section>
+ </div>
+
+ <div id="sds-tooltip" class="sds-tooltip-popover" role="tooltip" aria-hidden="true"></div>
+
+ <script>
+ /**
+ * SDS_CORE_PARSER | Version 1.9.1 [DOSSIER-EXTENDED]
+ * Preserves Currency Shield, Plane-ID Shield, LaTeX extraction, $TICKER, and [REDACTED],
+ * with structural support for Markdown Tables, HRs, Ordered Lists, and Images.
+ */
+ const SDS_Parser = {
+ renderToElement: function(markdownText, container) {
+ container.innerHTML = this.render(markdownText);
+ if (typeof window !== 'undefined' && window.renderMathInElement) {
+ window.renderMathInElement(container, {
+ delimiters: [
+ { left: "$$", right: "$$", display: true },
+ { left: "$", right: "$", display: false }
+ ],
+ ignoredClasses: ['sds-currency-prot', 'sds-plane-id'],
+ throwOnError: false
+ });
+ }
+ },
+
+ render: function(text) {
+ if (!text) return "";
+ const self = this;
+ const localMathBlocks = [];
+ const localPlaneTokens = [];
+
+ // STEP 1: CURRENCY SHIELD
+ let output = text.replace(/\$(?=\d)/g, '<span class="sds-currency-prot">&#36;</span>');
+
+ // STEP 1B: STRATEGIC PLANE IDENTIFIER SHIELD (Prevents KaTeX subscript mangling on P1-P6 keys)
+ output = output.replace(/\b(P[1-6]_[A-Za-z0-9_]+)\b/g, (m, g1) => {
+ localPlaneTokens.push(g1);
+ return `__PLANE_ID_${localPlaneTokens.length - 1}__`;
+ });
+
+ // STEP 2: EXTRACT DOUBLE DOLLAR LATEX
+ output = output.replace(/\$\$([\s\S]+?)\$\$/g, (m, g1) => {
+ localMathBlocks.push({ math: g1, display: true });
+ return `__MATH_BLOCK_${localMathBlocks.length - 1}__`;
+ });
+
+ // STEP 3: EXTRACT GENUINE SINGLE-DOLLAR LATEX
+ output = output.replace(/\$([^$\s](?:[^$]*[^$\s])?)\$/g, (m, g1) => {
+ if (g1.match(/million|billion|trillion|percent|k\b|m\b|b\b/i)) return m;
+ if (g1.match(/__PLANE_ID_\d+__/)) return g1; // Strip stray $ wrapper around plane keys
+ if (g1.length > 36 && !g1.match(/[+\-*\/=^_\\]/)) return m;
+ localMathBlocks.push({ math: g1, display: false });
+ return `__MATH_BLOCK_${localMathBlocks.length - 1}__`;
+ });
+
+ // STEP 4: STRUCTURAL PARSING (Tables, Lists, Headers, Blockquotes, HRs)
+ let finalHtml = "";
+ const lines = output.split('\n');
+ let listMode = null; // 'ul' | 'ol' | null
+ let tableRows = [];
+
+ const flushList = () => {
+ if (listMode) { finalHtml += `</${listMode}>`; listMode = null; }
+ };
+
+ const flushTable = () => {
+ if (!tableRows.length) return;
+ let tbl = '<div class="table-wrap"><table>';
+ tableRows.forEach((rowStr, idx) => {
+ const cells = rowStr.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+ if (idx === 1 && cells.every(c => /^[:\-]+$/.test(c))) return; // separator row
+ const tag = idx === 0 ? 'th' : 'td';
+ tbl += idx === 0 ? '<thead><tr>' : (idx === 2 ? '<tbody><tr>' : '<tr>');
+ cells.forEach(c => { tbl += `<${tag}>${self.applyInlineRules(c)}</${tag}>`; });
+ tbl += idx === 0 ? '</tr></thead>' : '</tr>';
+ });
+ if (tableRows.length > 2) tbl += '</tbody>';
+ tbl += '</table></div>';
+ finalHtml += tbl;
+ tableRows = [];
+ };
+
+ lines.forEach(line => {
+ const trimmed = line.trim();
+ if (!trimmed) {
+ flushList();
+ flushTable();
+ return;
+ }
+
+ // Pipe table detection
+ if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+ flushList();
+ tableRows.push(trimmed);
+ return;
+ } else {
+ flushTable();
+ }
+
+ // Horizontal rule
+ if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+ flushList();
+ finalHtml += '<hr>';
+ return;
+ }
+
+ const ulMatch = trimmed.match(/^[-*]\s+(.*)/);
+ const olMatch = trimmed.match(/^\d+\.\s+(.*)/);
+
+ if (ulMatch) {
+ if (listMode !== 'ul') { flushList(); finalHtml += '<ul>'; listMode = 'ul'; }
+ finalHtml += `<li>${self.applyInlineRules(ulMatch[1])}</li>`;
+ } else if (olMatch) {
+ if (listMode !== 'ol') { flushList(); finalHtml += '<ol>'; listMode = 'ol'; }
+ finalHtml += `<li>${self.applyInlineRules(olMatch[1])}</li>`;
+ } else {
+ flushList();
+ if (trimmed.startsWith('#')) {
+ const level = Math.min(6, (trimmed.match(/^#+/) || ['#'])[0].length);
+ const cleanText = trimmed.replace(/^#+\s*/, '');
+ finalHtml += `<h${level}>${self.applyInlineRules(cleanText)}</h${level}>`;
+ } else if (trimmed.startsWith('>')) {
+ finalHtml += `<blockquote>${self.applyInlineRules(trimmed.replace(/^>\s*/, ''))}</blockquote>`;
+ } else {
+ finalHtml += `<p>${self.applyInlineRules(trimmed)}</p>`;
+ }
+ }
+ });
+
+ flushList();
+ flushTable();
+
+ // STEP 5: RE-INJECT MATH BLOCKS & SHIELDED PLANE IDENTIFIERS
+ localMathBlocks.forEach((item, i) => {
+ const cls = item.display ? 'sds-math-block' : 'sds-math-inline';
+ const delim = item.display ? '$$' : '$';
+ finalHtml = finalHtml.replace(`__MATH_BLOCK_${i}__`, `<span class="${cls}">${delim}${item.math}${delim}</span>`);
+ });
+
+ localPlaneTokens.forEach((planeKey, i) => {
+ finalHtml = finalHtml.replaceAll(`__PLANE_ID_${i}__`, `<span class="sds-plane-id">${planeKey}</span>`);
+ });
+
+ return finalHtml;
+ },
+
+ applyInlineRules: function(text) {
+ let t = text;
+ t = t.replace(/\\(?=<span class="sds-currency-prot">)/g, '');
+ t = t.replace(/!\[(.*?)\]\((.*?)\)/g, '<img src="$2" alt="$1" style="max-width:100%; border-radius:6px;" />');
+ t = t.replace(/\$([A-Z]{1,5})\b/g, '<span class="sds-ticker">$$$1</span>');
+ t = t.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+ t = t.replace(/\*(.*?)\*/g, '<em>$1</em>');
+ t = t.replace(/`([^`]+)`/g, '<code class="mono">$1</code>');
+ t = t.replace(/\[REDACTED\]/g, '<span class="sds-redacted" title="SECURITY_CLEARANCE_REQUIRED">XXXXXXXXXX</span>');
+ t = t.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" class="sds-link" target="_blank" rel="noopener">$1</a>');
+ return t;
+ }
+ };
+
+ // =========================================================================
+ // RUNTIME RENDERER & EXPORT CONTROLLERS
+ // =========================================================================
+ const DATA = JSON.parse(document.getElementById('virens-payload').textContent);
+ const fmtUsd = (n, d = 2) => '$' + Number(n).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+ const CAP_TIERS = [
+ [1e12, 'T'],
+ [1e9, 'B'],
+ [1e6, 'M'],
+ [1e3, 'K']
+ ];
+ 
+const fmtCap = (n) => {
+ const sign = n < 0 ? '-' : '';
+ const abs = Math.abs(n);
+ const tier = CAP_TIERS.find(([limit]) => abs >= limit);
+ return tier
+ ? `${sign}$${(abs / tier[0]).toFixed(2)}${tier[1]}`
+ : `${sign}$${abs.toFixed(2)}`;
+ };
+
+ function initDossier() {
+ // Header
+ document.getElementById('hdr-title').textContent = `${DATA.ticker} × ${DATA.vendor} — Systemic Inherited Risk Assessment`;
+ document.getElementById('hdr-meta').textContent = `${DATA.horizon} · Sector: ${DATA.sector} · Date: ${DATA.date} · Monte Carlo Trials: ${DATA.summary_stats.trial_count.toLocaleString()}`;
+ document.getElementById('hdr-sig').textContent = `SIG // ${DATA.signature}`;
+
+ // Tabs
+ document.querySelectorAll('.tab-btn').forEach(btn => {
+ btn.addEventListener('click', () => {
+ document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+ document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+ btn.classList.add('active');
+ document.getElementById(btn.dataset.tab).classList.add('active');
+ });
+ });
+
+ // KPIs
+ const s = DATA.summary_stats;
+ const kpiItems = [
+ { lbl: 'Min Floor', val: `${fmtUsd(s.min_loss)} / UTM`, color: 'var(--text)', tip: 'Lowest simulated aggregate loss across all trials ($ USD per Unit Technical Mass); baseline operational friction.' },
+ { lbl: 'Median Loss', val: `${fmtUsd(s.median_loss)} / UTM`, color: 'var(--green)', tip: '50th-percentile simulated loss ($ USD / UTM); half of all trials land at or below this level.' },
+ { lbl: 'Expected Mean', val: `${fmtUsd(s.mean_loss)} / UTM`, color: 'var(--cyan)', tip: 'Average simulated aggregate loss across all trials ($ USD / UTM); central expected technical-debt drain.' },
+ { lbl: '95% VaR Threshold', val: `${fmtUsd(s.var_95)} / UTM`, color: 'var(--amber)', tip: '95th-percentile tail threshold ($ USD / UTM); top 5% of simulated trials exceed this loss level.' },
+ { lbl: 'Max Collapse', val: `${fmtUsd(s.max_loss)} / UTM`, color: 'var(--red)', tip: 'Highest single-trial aggregate loss observed in the simulation ($ USD / UTM); worst-case cascade boundary.' }
+ ];
+ const escAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+ document.getElementById('exec-kpis').innerHTML = kpiItems.map(k => `
+ <div class="kpi">
+ <div class="kpi-top">
+ <div class="lbl">${k.lbl}</div>
+ <button type="button" class="tip-btn" data-tip="${escAttr(k.tip)}" aria-label="Info about ${escAttr(k.lbl)}">?</button>
+ </div>
+ <div class="val" style="color:${k.color}">${k.val}</div>
+ </div>
+ `).join('');
+
+ // Scrubber setup (note: lec.loss_magnitudes is sorted descending, index 0 = max loss, index N-1 = min loss)
+ const losses = DATA.lec.loss_magnitudes;
+ const slider = document.getElementById('trial-slider');
+ slider.max = String(Math.max(0, losses.length - 1));
+
+ // Default slider to 95% VaR trial index (~top 5% exceedance => index 49 on 1,000 trials)
+ const varIdx = findClosestIndex(losses, s.var_95);
+ slider.value = String(varIdx);
+
+ renderSliderMarkers();
+ syncScrubber(varIdx);
+ slider.addEventListener('input', (e) => syncScrubber(Number(e.target.value)));
+
+ // Top CVE Table
+ const t = DATA.technical;
+ const unmappedActiveCount = t.rst_active_unmapped_cves ?? t.floored_unmapped_cves;
+ document.getElementById('cve-coverage-note').textContent =
+ `Topology: ${t.total_cves} CVEs (${t.capec_mapped_cves} CAPEC-Mapped / ${unmappedActiveCount} Unmapped CAPEC · RST-Active) · ${t.total_edges} Edges`;
+
+ document.querySelector('#cve-table tbody').innerHTML = DATA.top_cves.map((c, idx) => {
+ const routingLabel = c.surface_routing || (c.capec_mapped ? 'CAPEC_MAPPED' : 'UNMAPPED_CAPEC // RST_ACTIVE');
+ return `
+ <tr>
+ <td class="mono">#${idx + 1}</td>
+ <td class="mono" style="font-weight:700; color:#fff;">${c.cve_id}</td>
+ <td class="mono">${fmtUsd(c.mean_loss)}</td>
+ <td class="mono" style="color:var(--amber);">${fmtUsd(c.var_95)}</td>
+ <td class="mono">${fmtUsd(c.max_loss)}</td>
+ <td class="mono">${c.cvss_raw.toFixed(1)} → ${c.effective_score.toFixed(1)}</td>
+ <td><span class="${c.capec_mapped ? 'badge-mapped' : 'badge-floored'}">${routingLabel}</span></td>
+ </tr>
+ `;
+ }).join('');
+
+ // Render CFO Brief via SDS_Parser (retry KaTeX auto-render once scripts defer-load)
+ const cfoEl = document.getElementById('cfo-narrative-container');
+ SDS_Parser.renderToElement(DATA.cfo_markdown, cfoEl);
+ window.addEventListener('load', () => SDS_Parser.renderToElement(DATA.cfo_markdown, cfoEl));
+
+ // Tab 2: Vector Table
+ const scaledEntries = Object.entries(t.scaled_vector).sort((a, b) => b[1] - a[1]);
+ const sumScaled = scaledEntries.reduce((acc, [, v]) => acc + v, 0) || 1;
+ const maxScaled = Math.max(...scaledEntries.map(([, v]) => v), 1e-6);
+
+ document.querySelector('#vector-table tbody').innerHTML = scaledEntries.map(([plane, sVal]) => {
+ const rawZ = t.raw_z_vector[plane] ?? 0;
+ const sharePct = (sVal / sumScaled) * 100;
+ const barW = (sVal / maxScaled) * 100;
+ return `
+ <tr>
+ <td class="mono" style="font-weight:700;">${plane}</td>
+ <td class="mono">${rawZ.toFixed(4)}</td>
+ <td class="mono" style="color:var(--cyan);">${sVal.toFixed(6)}</td>
+ <td style="min-width:130px;">
+ <div style="display:flex; align-items:center; gap:8px;">
+ <div class="vec-bar-track"><div class="vec-bar-fill" style="width:${barW.toFixed(1)}%"></div></div>
+ <span class="mono" style="font-size:11px; color:var(--muted);">${sharePct.toFixed(1)}%</span>
+ </div>
+ </td>
+ </tr>
+ `;
+ }).join('');
+
+ // Tab 2: Normalization Parameters
+ const m = DATA.market;
+ const paramRows = [
+ ['Target Market Cap', fmtCap(m.market_cap), ''],
+ ['Sector Mean Market Cap', fmtCap(m.sector_mean), ''],
+ ['Sector Standard Deviation', fmtCap(m.sector_std), 'Cross-peer market-cap dispersion used to normalize baseline exposure across the sector sample.'],
+ ['Market Gravity Scalar', `${(m.relative_scale * 100).toFixed(3)}% (${m.relative_scale.toFixed(6)}x)`, 'Ratio of Target Market Cap to Sector Mean Market Cap; scales the base technology weakness vector to the enterprise footprint.'],
+ ['EDGAR Peer Sample Size', `${m.peer_count} S&P 500 Peers`, 'Number of sector peers sampled from SEC EDGAR Item 1A filings to fit the baseline saliency distribution.'],
+ ['Saliency Coefficient (A)', `${t.saliency_eeu.toFixed(4)} EEU`, 'Euclidean (L2) norm of the unscaled P1–P6 sector z-score vector, expressed in Enterprise Exposure Units (EEU).'],
+ ['Vendor Portfolio Mass (L2)', t.portfolio_mass_x.toFixed(4), 'Euclidean (L2) norm of CAPEC-mapped CVE scores across the vendor graph; scales base SLE into portfolio-wide single-loss expectancy.'],
+ ['Effective Base SLE Unit', `${fmtUsd(t.effective_sle_unit, 4)} / UTM`, 'Derived Single Loss Expectancy per Unit Technical Mass prior to multiplying by Vendor Portfolio Mass.'],
+ ['99% Tail VaR (VaR_99)', `${fmtUsd(s.var_99)} / UTM`, '99th-percentile extreme tail loss ($ USD / UTM); only the worst 1% of simulated trials exceed this boundary.']
+ ];
+ document.querySelector('#params-table tbody').innerHTML = paramRows.map(([k, v, tip]) => {
+ const labelHtml = tip
+ ? `<span class="inline-tip-wrap"><span>${k}</span><button type="button" class="tip-btn" data-tip="${escAttr(tip)}" aria-label="Info about ${escAttr(k)}">?</button></span>`
+ : k;
+ return `<tr><td>${labelHtml}</td><td class="mono" style="color:#fff; font-weight:600;">${v}</td></tr>`;
+ }).join('');
+
+ // Tab 2: Empirical Quantile Schedule
+ const checkpoints = [0.999, 0.99, 0.95, 0.90, 0.75, 0.50, 0.25, 0.10, 0.01];
+ const N = losses.length;
+ document.querySelector('#quantile-table tbody').innerHTML = checkpoints.map(conf => {
+ const excProb = 1 - conf;
+ const idx = Math.max(0, Math.min(N - 1, Math.round(excProb * N) - 1));
+ return `
+ <tr>
+ <td class="mono">${(conf * 100).toFixed(1)}%</td>
+ <td class="mono">${DATA.lec.exceedance_probabilities[idx].toFixed(3)}</td>
+ <td class="mono">#${idx + 1} / ${N}</td>
+ <td class="mono" style="font-weight:700; color:#fff;">${fmtUsd(losses[idx])} / UTM</td>
+ </tr>
+ `;
+ }).join('');
+
+ // Wire Downloads & Hybrid (?) Tooltips
+ document.getElementById('dl-trials-csv').addEventListener('click', downloadTrialsCsv);
+ document.getElementById('dl-cves-csv').addEventListener('click', downloadCvesCsv);
+ document.getElementById('dl-full-json').addEventListener('click', downloadFullJson);
+ initHybridTooltips();
+ }
+
+ function initHybridTooltips() {
+ const pop = document.getElementById('sds-tooltip');
+ let pinnedBtn = null;
+ let hoverTimer = null;
+ const HOVER_DELAY_MS = 380;
+
+ function positionPopover(btn) {
+ const rect = btn.getBoundingClientRect();
+ const pad = 10;
+ const pw = pop.offsetWidth || 260;
+ const ph = pop.offsetHeight || 64;
+
+ let left = rect.left + rect.width / 2 - pw / 2;
+ left = Math.max(pad, Math.min(window.innerWidth - pw - pad, left));
+
+ let top = rect.top - ph - 8;
+ if (top < pad) {
+ top = rect.bottom + 8;
+ }
+ pop.style.left = `${Math.round(left)}px`;
+ pop.style.top = `${Math.round(top)}px`;
+ }
+
+ function showPopover(btn, pinned) {
+ pop.textContent = btn.dataset.tip || '';
+ pop.classList.toggle('is-pinned', Boolean(pinned));
+ pop.classList.add('is-visible');
+ pop.setAttribute('aria-hidden', 'false');
+ positionPopover(btn);
+ }
+
+ function hidePopover() {
+ clearTimeout(hoverTimer);
+ if (pinnedBtn) {
+ pinnedBtn.classList.remove('is-pinned');
+ pinnedBtn.setAttribute('aria-expanded', 'false');
+ pinnedBtn = null;
+ }
+ pop.classList.remove('is-visible', 'is-pinned');
+ pop.setAttribute('aria-hidden', 'true');
+ }
+
+ document.querySelectorAll('.tip-btn').forEach(btn => {
+ btn.setAttribute('aria-expanded', 'false');
+
+ btn.addEventListener('click', (e) => {
+ e.stopPropagation();
+ clearTimeout(hoverTimer);
+ if (pinnedBtn === btn) {
+ hidePopover();
+ return;
+ }
+ if (pinnedBtn) {
+ pinnedBtn.classList.remove('is-pinned');
+ pinnedBtn.setAttribute('aria-expanded', 'false');
+ }
+ pinnedBtn = btn;
+ btn.classList.add('is-pinned');
+ btn.setAttribute('aria-expanded', 'true');
+ showPopover(btn, true);
+ });
+
+ btn.addEventListener('mouseenter', () => {
+ if (pinnedBtn) return;
+ clearTimeout(hoverTimer);
+ hoverTimer = setTimeout(() => showPopover(btn, false), HOVER_DELAY_MS);
+ });
+
+ btn.addEventListener('mouseleave', () => {
+ clearTimeout(hoverTimer);
+ if (pinnedBtn) return;
+ pop.classList.remove('is-visible');
+ pop.setAttribute('aria-hidden', 'true');
+ });
+
+ btn.addEventListener('focus', () => {
+ if (!pinnedBtn) showPopover(btn, false);
+ });
+ btn.addEventListener('blur', () => {
+ if (!pinnedBtn) {
+ pop.classList.remove('is-visible');
+ pop.setAttribute('aria-hidden', 'true');
+ }
+ });
+ });
+
+ document.addEventListener('click', (e) => {
+ if (pinnedBtn && !pop.contains(e.target)) hidePopover();
+ });
+ document.addEventListener('keydown', (e) => {
+ if (e.key === 'Escape') hidePopover();
+ });
+ window.addEventListener('scroll', () => {
+ if (pinnedBtn) positionPopover(pinnedBtn);
+ else hidePopover();
+ }, { passive: true });
+ window.addEventListener('resize', () => {
+ if (pinnedBtn) positionPopover(pinnedBtn);
+ });
+ document.querySelectorAll('.tab-btn').forEach(tb => {
+ tb.addEventListener('click', hidePopover);
+ });
+ }
+
+ function findClosestIndex(arr, target) {
+ let best = 0, bestD = Infinity;
+ arr.forEach((v, i) => { const d = Math.abs(v - target); if (d < bestD) { bestD = d; best = i; } });
+ return best;
+ }
+
+ function jumpToTrial(targetIdx) {
+ const slider = document.getElementById('trial-slider');
+ slider.value = String(targetIdx);
+ syncScrubber(targetIdx);
+ }
+
+ function renderSliderMarkers() {
+ const losses = DATA.lec.loss_magnitudes;
+ const N = Math.max(1, losses.length - 1);
+ const s = DATA.summary_stats;
+ const rawPins = [
+ { label: '95% VaR', val: s.var_95, color: 'var(--amber)' },
+ { label: 'Mean', val: s.mean_loss, color: 'var(--cyan)' },
+ { label: 'Median', val: s.median_loss, color: 'var(--green)' }
+ ].map(p => {
+ const idx = findClosestIndex(losses, p.val);
+ return { ...p, idx, pct: (idx / N) * 100 };
+ }).sort((a, b) => a.pct - b.pct);
+
+ for (let i = 1; i < rawPins.length; i++) {
+ if (Math.abs(rawPins[i].pct - rawPins[i - 1].pct) < 7.0 && !rawPins[i - 1].tierHigh) {
+ rawPins[i].tierHigh = true;
+ }
+ }
+
+ const rail = document.getElementById('slider-markers');
+ rail.innerHTML = rawPins.map(p => `
+ <button
+ type="button"
+ class="m-pin${p.tierHigh ? ' tier-high' : ''}"
+ data-trial-idx="${p.idx}"
+ title="Jump to ${p.label}: ${fmtUsd(losses[p.idx])} / UTM (Trial #${p.idx + 1})"
+ style="left:${p.pct.toFixed(2)}%; color:${p.color};"
+ >
+ <span class="m-tag" style="color:${p.color}; border-color:${p.color};">${p.label}</span>
+ <span class="m-line" style="background:${p.color};"></span>
+ </button>
+ `).join('');
+
+ rail.querySelectorAll('.m-pin').forEach(btn => {
+ btn.addEventListener('click', () => jumpToTrial(Number(btn.dataset.trialIdx)));
+ });
+ }
+
+ function syncScrubber(idx) {
+ const losses = DATA.lec.loss_magnitudes;
+ const probs = DATA.lec.exceedance_probabilities;
+ const i = Math.max(0, Math.min(losses.length - 1, idx));
+ const loss = losses[i];
+ const prob = probs[i];
+
+ document.getElementById('scrub-loss').textContent = `${fmtUsd(loss)} / UTM`;
+ document.getElementById('scrub-prob').textContent = `Exceedance P = ${(prob * 100).toFixed(2)}% (${prob.toFixed(3)})`;
+ document.getElementById('scrub-rank').textContent = `Sorted Trial Rank #${i + 1} of ${losses.length} (1 = Worst Collapse)`;
+
+ document.querySelectorAll('#slider-markers .m-pin').forEach(btn => {
+ btn.classList.toggle('is-selected', Number(btn.dataset.trialIdx) === i);
+ });
+
+ drawRuntimeLecSvg(i);
+ }
+
+ function drawRuntimeLecSvg(activeIdx) {
+ const svg = document.getElementById('lec-svg');
+ const losses = DATA.lec.loss_magnitudes;
+ const probs = DATA.lec.exceedance_probabilities;
+ const s = DATA.summary_stats;
+
+ const W = 860, H = 460;
+ const pad = { l: 72, r: 28, t: 30, b: 52 };
+ const pw = W - pad.l - pad.r;
+ const ph = H - pad.t - pad.b;
+
+ const minX = s.min_loss;
+ const maxX = s.max_loss;
+ const spanX = Math.max(1e-6, maxX - minX);
+
+ const xOf = (v) => pad.l + ((v - minX) / spanX) * pw;
+ const yOf = (p) => pad.t + (1 - p) * ph;
+
+ let grid = '';
+ for (let k = 0; k <= 4; k++) {
+ const pVal = k / 4;
+ const y = yOf(pVal);
+ grid += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="#162235" stroke-width="1"/>`;
+ grid += `<text x="${pad.l - 10}" y="${(y + 4).toFixed(1)}" fill="#8b9bb4" font-family="monospace" font-size="11" text-anchor="end">${pVal.toFixed(2)}</text>`;
+ }
+ for (let k = 0; k <= 5; k++) {
+ const vVal = minX + (k / 5) * spanX;
+ const x = xOf(vVal);
+ grid += `<line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="#162235" stroke-width="1"/>`;
+ grid += `<text x="${x.toFixed(1)}" y="${H - pad.b + 18}" fill="#8b9bb4" font-family="monospace" font-size="11" text-anchor="middle">$${vVal.toFixed(1)}</text>`;
+ }
+
+ const pts = losses.map((v, idx) => `${xOf(v).toFixed(1)},${yOf(probs[idx]).toFixed(1)}`);
+ const area = [`${xOf(losses[0]).toFixed(1)},${yOf(0).toFixed(1)}`, ...pts, `${xOf(losses[losses.length - 1]).toFixed(1)},${yOf(0).toFixed(1)}`].join(' ');
+
+ const refs = [
+ { label: `Med ${fmtUsd(s.median_loss)}`, val: s.median_loss, color: '#22c55e', dy: 14 },
+ { label: `Mean ${fmtUsd(s.mean_loss)}`, val: s.mean_loss, color: '#38bdf8', dy: 28 },
+ { label: `95% VaR ${fmtUsd(s.var_95)}`, val: s.var_95, color: '#f59e0b', dy: 14 }
+ ].map(r => {
+ const rx = xOf(r.val);
+ return `
+ <line x1="${rx.toFixed(1)}" y1="${pad.t}" x2="${rx.toFixed(1)}" y2="${H - pad.b}" stroke="${r.color}" stroke-width="1.4" stroke-dasharray="5,4"/>
+ <text x="${(rx + 5).toFixed(1)}" y="${pad.t + r.dy}" fill="${r.color}" font-family="monospace" font-size="10.5" font-weight="700">${r.label}</text>
+ `;
+ }).join('');
+
+ const ax = xOf(losses[activeIdx]);
+ const ay = yOf(probs[activeIdx]);
+
+ svg.innerHTML = `
+ <defs>
+ <linearGradient id="lecGrad" x1="0" y1="0" x2="0" y2="1">
+ <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+ <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+ </linearGradient>
+ </defs>
+ ${grid}
+ <polygon points="${area}" fill="url(#lecGrad)"/>
+ <polyline points="${pts.join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>
+ ${refs}
+ <line x1="${ax.toFixed(1)}" y1="${pad.t}" x2="${ax.toFixed(1)}" y2="${H - pad.b}" stroke="#ffffff" stroke-width="1" opacity="0.5"/>
+ <line x1="${pad.l}" y1="${ay.toFixed(1)}" x2="${W - pad.r}" y2="${ay.toFixed(1)}" stroke="#ffffff" stroke-width="1" opacity="0.3"/>
+ <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="5.5" fill="#ffffff" stroke="#070b12" stroke-width="2"/>
+ <text x="${pad.l + pw / 2}" y="${H - 12}" fill="#8b9bb4" font-family="monospace" font-size="12" text-anchor="middle">Simulated Aggregate Loss ($ USD / Unit Technical Mass)</text>
+ <text x="18" y="${pad.t + ph / 2}" fill="#8b9bb4" font-family="monospace" font-size="12" text-anchor="middle" transform="rotate(-90 18 ${pad.t + ph / 2})">Exceedance Probability P(L ≥ x)</text>
+ `;
+ }
+
+ function triggerDownload(filename, mime, content) {
+ const blob = new Blob([content], { type: mime });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement('a');
+ a.href = url;
+ a.download = filename;
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ URL.revokeObjectURL(url);
+ }
+
+ function downloadTrialsCsv() {
+ const header = 'trial_rank_desc,exceedance_probability,loss_usd_per_utm,target_ticker,vendor,signature\n';
+ const rows = DATA.lec.loss_magnitudes.map((loss, i) =>
+ `${i + 1},${DATA.lec.exceedance_probabilities[i]},${loss},${DATA.ticker},${DATA.vendor},${DATA.signature}`
+ ).join('\n');
+ triggerDownload(`${DATA.ticker}_${DATA.vendor}_castrum_trials.csv`, 'text/csv;charset=utf-8;', header + rows);
+ }
+
+ function downloadCvesCsv() {
+ const header = 'rank,cve_id,mean_loss_usd_per_utm,var95_usd_per_utm,max_loss_usd_per_utm,cvss_raw,effective_score,capec_mapped,surface_routing\n';
+ const rows = DATA.top_cves.map((c, i) => {
+ const routingLabel = c.surface_routing || (c.capec_mapped ? 'CAPEC_MAPPED' : 'UNMAPPED_CAPEC // RST_ACTIVE');
+ return `${i + 1},${c.cve_id},${c.mean_loss.toFixed(4)},${c.var_95.toFixed(4)},${c.max_loss.toFixed(4)},${c.cvss_raw},${c.effective_score},${c.capec_mapped},"${routingLabel}"`;
+ }).join('\n');
+ triggerDownload(`${DATA.ticker}_${DATA.vendor}_top_cve_drivers.csv`, 'text/csv;charset=utf-8;', header + rows);
+ }
+
+ function downloadFullJson() {
+ triggerDownload(`${DATA.ticker}_${DATA.vendor}_castrum_dossier.json`, 'application/json', JSON.stringify(DATA, null, 2));
+ }
+
+ initDossier();
+ </script>
+</body>
+</html>
